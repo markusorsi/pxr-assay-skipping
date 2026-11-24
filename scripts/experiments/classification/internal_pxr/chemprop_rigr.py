@@ -1,0 +1,147 @@
+"""Evaluate Chemprop with rigr graphs on internal PXR activation."""
+
+from pathlib import Path
+from typing import cast
+
+import lightning
+import numpy as np
+import pandas as pd
+import torch
+from chemprop import data as chemprop_data
+from chemprop import featurizers, models, nn
+from chemprop.featurizers.bond import RIGRBondFeaturizer
+
+from ddi_toolbox.evaluation.classification import evaluate_classification
+from ddi_toolbox.evaluation.results import save_results
+
+DATA_PATH = Path("data/ml_ready/internal-pxr.csv")
+OUTPUT_DIR = Path("results/classification/internal-pxr/chemprop-rigr")
+
+BATCH_SIZE = 64
+EPOCHS = 50
+MESSAGE_HIDDEN_DIM = 300
+MESSAGE_DEPTH = 3
+FFN_HIDDEN_DIM = 300
+FFN_LAYERS = 1
+DROPOUT = 0.0
+BATCH_NORM = False
+WARMUP_EPOCHS = 2
+INITIAL_LR = 1e-4
+MAX_LR = 1e-3
+FINAL_LR = 1e-4
+SEED = 42
+THRESHOLD = 0.5
+
+if __name__ == "__main__":
+    data = pd.read_csv(DATA_PATH)
+    graph_featurizer = featurizers.SimpleMoleculeMolGraphFeaturizer(
+        featurizers.get_multi_hot_atom_featurizer("RIGR"),
+        RIGRBondFeaturizer(),
+    )
+    predictions = []
+
+    for fold in sorted(data["fold"].unique()):
+        lightning.seed_everything(SEED, workers=True)
+        train = data["fold"] != fold
+        test = data["fold"] == fold
+
+        train_data = chemprop_data.MoleculeDataset(
+            [
+                chemprop_data.MoleculeDatapoint.from_smi(smiles, [target])
+                for smiles, target in zip(
+                    data.loc[train, "smiles"], data.loc[train, "pxr_label"], strict=True
+                )
+            ],
+            featurizer=graph_featurizer,
+        )
+        test_data = chemprop_data.MoleculeDataset(
+            [
+                chemprop_data.MoleculeDatapoint.from_smi(smiles, [target])
+                for smiles, target in zip(
+                    data.loc[test, "smiles"], data.loc[test, "pxr_label"], strict=True
+                )
+            ],
+            featurizer=graph_featurizer,
+        )
+        train_loader = chemprop_data.build_dataloader(
+            train_data,
+            batch_size=BATCH_SIZE,
+            seed=SEED,
+        )
+        test_loader = chemprop_data.build_dataloader(
+            test_data,
+            batch_size=BATCH_SIZE,
+            shuffle=False,
+        )
+
+        message_passing = nn.BondMessagePassing(
+            d_v=graph_featurizer.atom_fdim,
+            d_e=graph_featurizer.bond_fdim,
+            d_h=MESSAGE_HIDDEN_DIM,
+            depth=MESSAGE_DEPTH,
+            dropout=DROPOUT,
+        )
+        predictor = nn.BinaryClassificationFFN(
+            input_dim=message_passing.output_dim,
+            hidden_dim=FFN_HIDDEN_DIM,
+            n_layers=FFN_LAYERS,
+            dropout=DROPOUT,
+        )
+        model = models.MPNN(
+            message_passing,
+            nn.MeanAggregation(),
+            predictor,
+            batch_norm=BATCH_NORM,
+            warmup_epochs=WARMUP_EPOCHS,
+            init_lr=INITIAL_LR,
+            max_lr=MAX_LR,
+            final_lr=FINAL_LR,
+        )
+        trainer = lightning.Trainer(
+            accelerator="auto",
+            devices=1,
+            deterministic=True,
+            enable_checkpointing=False,
+            enable_progress_bar=False,
+            logger=False,
+            max_epochs=EPOCHS,
+        )
+        trainer.fit(model, train_loader)
+        prediction_batches = cast(list[torch.Tensor], trainer.predict(model, test_loader))
+        probabilities = np.concatenate(
+            [batch.numpy(force=True) for batch in prediction_batches]
+        ).ravel()
+
+        fold_predictions = data.loc[test, ["compound_id", "smiles", "fold"]].copy()
+        fold_predictions["y_true"] = data.loc[test, "pxr_label"]
+        fold_predictions["y_pred"] = probabilities
+        fold_predictions["configuration"] = "chemprop-rigr"
+        fold_predictions["seed"] = SEED
+        predictions.append(fold_predictions)
+
+    prediction_table = pd.concat(predictions, ignore_index=True)
+    metrics = evaluate_classification(prediction_table, threshold=THRESHOLD)
+    configuration = {
+        "dataset": "internal-pxr",
+        "target": "pxr_label",
+        "model": "chemprop",
+        "graph": "rigr",
+        "initialization": "random",
+        "batch_size": BATCH_SIZE,
+        "epochs": EPOCHS,
+        "message_hidden_dim": MESSAGE_HIDDEN_DIM,
+        "message_depth": MESSAGE_DEPTH,
+        "aggregation": "mean",
+        "ffn_hidden_dim": FFN_HIDDEN_DIM,
+        "ffn_layers": FFN_LAYERS,
+        "dropout": DROPOUT,
+        "batch_norm": BATCH_NORM,
+        "warmup_epochs": WARMUP_EPOCHS,
+        "initial_lr": INITIAL_LR,
+        "max_lr": MAX_LR,
+        "final_lr": FINAL_LR,
+        "seed": SEED,
+        "threshold": THRESHOLD,
+    }
+    save_results(OUTPUT_DIR, prediction_table, metrics, configuration)
+    print(metrics.to_string(index=False))

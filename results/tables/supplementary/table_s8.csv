@@ -1,0 +1,95 @@
+endpoint,label,model,features,init,dimension,seed
+internal-pxr,CP-v2 · CheMeleon,chemeleon,v2,chemeleon,—,42
+internal-pxr,CP-v2 · logD,chemprop,v2,multitask-logd,—,42
+internal-pxr,CP-v2 · logD + Monroe,chemprop,v2,multitask-logd,720,42
+internal-pxr,CP-Organic,chemprop,organic,random,—,42
+internal-pxr,CP-RIGR,chemprop,rigr,random,—,42
+internal-pxr,CP-v2,chemprop,v2,random,—,42
+internal-pxr,CP-v2 · Monroe,chemprop,v2,random,720,42
+internal-pxr,AttentiveFP · logD,AttentiveFP_DGL,,multitask-logd,—,42
+internal-pxr,RF · CheMeleon,rf,chemeleon,—,2048,42
+internal-pxr,RF · ECFP4,rf,ecfp4,—,2048,42
+internal-pxr,RF · ECFP6,rf,ecfp6,—,2048,42
+internal-pxr,RF · logD-CP,rf,chemprop-v2-logd,—,300,42
+internal-pxr,RF · logD-AFP,rf,mlpp-attentivefp-logd,—,800,42
+internal-pxr,RF · Monroe,rf,monroe,—,720,42
+internal-pxr,RF · Mordred,rf,mordred,—,1279,42
+internal-pxr,RF · RDKit,rf,rdkit,—,190,42
+internal-pxr,RF · Uni-Mol,rf,unimol,—,768,42
+internal-pxr,TabICL · CheMeleon,tabicl,chemeleon,—,2048,42
+internal-pxr,TabICL · ECFP4,tabicl,ecfp4,—,2048,42
+internal-pxr,TabICL · ECFP6,tabicl,ecfp6,—,2048,42
+internal-pxr,TabICL · KERMT-v2,tabicl,kermt-v2,—,512,42
+internal-pxr,TabICL · logD-CP,tabicl,chemprop-v2-logd,—,300,42
+internal-pxr,TabICL · logD-AFP,tabicl,mlpp-attentivefp-logd,—,800,42
+internal-pxr,TabICL · Monroe,tabicl,monroe,—,720,42
+internal-pxr,TabICL · Mordred,tabicl,mordred,—,1279,42
+internal-pxr,TabICL · RDKit,tabicl,rdkit,—,190,42
+internal-pxr,TabICL · Uni-Mol,tabicl,unimol,—,768,42
+internal-pxr,TabPFN · CheMeleon,tabpfn,chemeleon,—,2048,42
+internal-pxr,TabPFN · ECFP4,tabpfn,ecfp4,—,2048,42
+internal-pxr,TabPFN · ECFP6,tabpfn,ecfp6,—,2048,42
+internal-pxr,TabPFN · logD-CP,tabpfn,chemprop-v2-logd,—,300,42
+internal-pxr,TabPFN · Monroe,tabpfn,monroe,—,720,42
+internal-pxr,TabPFN · Mordred,tabpfn,mordred,—,1279,42
+internal-pxr,TabPFN · RDKit,tabpfn,rdkit,—,190,42
+internal-pxr,TabPFN · Uni-Mol,tabpfn,unimol,—,768,42
+internal-pxr,XGB · CheMeleon,xgboost,chemeleon,—,2048,42
+internal-pxr,XGB · ECFP4,xgboost,ecfp4,—,2048,42
+internal-pxr,XGB · ECFP6,xgboost,ecfp6,—,2048,42
+internal-pxr,XGB · logD-CP,xgboost,chemprop-v2-logd,—,300,42
+internal-pxr,XGB · logD-AFP,xgboost,mlpp-attentivefp-logd,—,800,42
+internal-pxr,XGB · Monroe,xgboost,monroe,—,720,42
+internal-pxr,XGB · Mordred,xgboost,mordred,—,1279,42
+internal-pxr,XGB · RDKit,xgboost,rdkit,—,190,42
+internal-pxr,XGB · Uni-Mol,xgboost,unimol,—,768,42
+internal-pxr,CP-v2 · logD · MT,chemprop,v2,multitask-logd,—,42
+internal-pxr,CP-v2 · logD · Axis,chemprop,v2,multitask-logd,—,42
+internal-pxr,CP-v2 · logD · Joint,chemprop,v2,multitask-logd,—,42
+cyp3a4-induction,CP-v2 · CheMeleon,chemeleon,v2,chemeleon,—,42
+cyp3a4-induction,CP-v2 · logD,chemprop,v2,multitask-logd,—,42
+cyp3a4-induction,CP-v2 · logD + Monroe,chemprop,v2,multitask-logd,720,42
+cyp3a4-induction,CP-Organic,chemprop,organic,random,—,42
+cyp3a4-induction,CP-RIGR,chemprop,rigr,random,—,42
+cyp3a4-induction,CP-v2,chemprop,v2,random,—,42
+cyp3a4-induction,CP-v2 · Monroe,chemprop,v2,random,720,42
+cyp3a4-induction,AttentiveFP · logD,AttentiveFP_DGL,,multitask-logd,—,42
+cyp3a4-induction,RF · CheMeleon,rf,chemeleon,—,2048,42
+cyp3a4-induction,RF · ECFP4,rf,ecfp4,—,2048,42
+cyp3a4-induction,RF · ECFP6,rf,ecfp6,—,2048,42
+cyp3a4-induction,RF · logD-CP,rf,chemprop-v2-logd,—,300,42
+cyp3a4-induction,RF · logD-AFP,rf,mlpp-attentivefp-logd,—,800,42
+cyp3a4-induction,RF · Monroe,rf,monroe,—,720,42
+cyp3a4-induction,RF · Mordred,rf,mordred,—,1265,42
+cyp3a4-induction,RF · RDKit,rf,rdkit,—,191,42
+cyp3a4-induction,RF · Uni-Mol,rf,unimol,—,768,42
+cyp3a4-induction,TabICL · CheMeleon,tabicl,chemeleon,—,2048,42
+cyp3a4-induction,TabICL · ECFP4,tabicl,ecfp4,—,2048,42
+cyp3a4-induction,TabICL · ECFP6,tabicl,ecfp6,—,2048,42
+cyp3a4-induction,TabICL · KERMT-v2,tabicl,kermt-v2,—,512,42
+cyp3a4-induction,TabICL · logD-CP,tabicl,chemprop-v2-logd,—,300,42
+cyp3a4-induction,TabICL · logD-AFP,tabicl,mlpp-attentivefp-logd,—,800,42
+cyp3a4-induction,TabICL · Monroe,tabicl,monroe,—,720,42
+cyp3a4-induction,TabICL · Mordred,tabicl,mordred,—,1265,42
+cyp3a4-induction,TabICL · RDKit,tabicl,rdkit,—,191,42
+cyp3a4-induction,TabICL · Uni-Mol,tabicl,unimol,—,768,42
+cyp3a4-induction,TabPFN · CheMeleon,tabpfn,chemeleon,—,2048,42
+cyp3a4-induction,TabPFN · ECFP4,tabpfn,ecfp4,—,2048,42
+cyp3a4-induction,TabPFN · ECFP6,tabpfn,ecfp6,—,2048,42
+cyp3a4-induction,TabPFN · logD-CP,tabpfn,chemprop-v2-logd,—,300,42
+cyp3a4-induction,TabPFN · Monroe,tabpfn,monroe,—,720,42
+cyp3a4-induction,TabPFN · Mordred,tabpfn,mordred,—,1265,42
+cyp3a4-induction,TabPFN · RDKit,tabpfn,rdkit,—,191,42
+cyp3a4-induction,TabPFN · Uni-Mol,tabpfn,unimol,—,768,42
+cyp3a4-induction,XGB · CheMeleon,xgboost,chemeleon,—,2048,42
+cyp3a4-induction,XGB · ECFP4,xgboost,ecfp4,—,2048,42
+cyp3a4-induction,XGB · ECFP6,xgboost,ecfp6,—,2048,42
+cyp3a4-induction,XGB · logD-CP,xgboost,chemprop-v2-logd,—,300,42
+cyp3a4-induction,XGB · logD-AFP,xgboost,mlpp-attentivefp-logd,—,800,42
+cyp3a4-induction,XGB · Monroe,xgboost,monroe,—,720,42
+cyp3a4-induction,XGB · Mordred,xgboost,mordred,—,1265,42
+cyp3a4-induction,XGB · RDKit,xgboost,rdkit,—,191,42
+cyp3a4-induction,XGB · Uni-Mol,xgboost,unimol,—,768,42
+cyp3a4-induction,CP-v2 · logD · MT,chemprop,v2,multitask-logd,—,42
+cyp3a4-induction,CP-v2 · logD · Axis,chemprop,v2,multitask-logd,—,42
+cyp3a4-induction,CP-v2 · logD · Joint,chemprop,v2,multitask-logd,—,42

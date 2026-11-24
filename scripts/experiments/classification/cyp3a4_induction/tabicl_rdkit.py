@@ -1,0 +1,54 @@
+"""Evaluate TabICL with rdkit on CYP3A4 induction."""
+
+from pathlib import Path
+
+import pandas as pd
+
+from ddi_toolbox.encoding.rdkit_descriptors import rdkit_descriptors
+from ddi_toolbox.evaluation.classification import evaluate_classification
+from ddi_toolbox.evaluation.results import save_results
+from ddi_toolbox.modeling.tabicl import CLASSIFIER_VERSION, tabicl_classifier
+
+DATA_PATH = Path("data/ml_ready/cyp3a4-induction.csv")
+OUTPUT_DIR = Path("results/classification/cyp3a4-induction/tabicl-rdkit")
+
+DEVICE = "cuda"
+SEED = 42
+THRESHOLD = 0.5
+
+CONFIGURATION = {
+    "dataset": "cyp3a4-induction",
+    "target": "cyp_label",
+    "model": "tabicl",
+    "encoding": "rdkit",
+    "encoding_parameters": {"remove_invalid": True, "remove_zero_variance": True},
+    "model_version": CLASSIFIER_VERSION,
+    "device": DEVICE,
+    "seed": SEED,
+    "threshold": THRESHOLD,
+}
+
+if __name__ == "__main__":
+    data = pd.read_csv(DATA_PATH)
+    features = rdkit_descriptors(data["smiles"]).to_numpy(dtype=float)
+    predictions = []
+
+    for fold in sorted(data["fold"].unique()):
+        train = data["fold"] != fold
+        test = data["fold"] == fold
+
+        model = tabicl_classifier(device=DEVICE, random_state=SEED)
+        model.fit(features[train], data.loc[train, "cyp_label"])
+
+        fold_predictions = data.loc[test, ["compound_id", "smiles", "fold"]].copy()
+        fold_predictions["y_true"] = data.loc[test, "cyp_label"]
+        fold_predictions["y_pred"] = model.predict_proba(features[test])[:, 1]
+        fold_predictions["configuration"] = "tabicl-rdkit"
+        fold_predictions["seed"] = SEED
+        predictions.append(fold_predictions)
+
+    prediction_table = pd.concat(predictions, ignore_index=True)
+    metrics = evaluate_classification(prediction_table, threshold=THRESHOLD)
+    CONFIGURATION["n_features"] = features.shape[1]
+    save_results(OUTPUT_DIR, prediction_table, metrics, CONFIGURATION)
+    print(metrics.to_string(index=False))

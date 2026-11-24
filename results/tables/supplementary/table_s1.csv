@@ -1,0 +1,15 @@
+endpoint,source,cohort,n,positive,negative
+PXR,Roche,All,1820,454,1366
+PXR,Roche,<2025,684,192,492
+PXR,Roche,2025,550,186,364
+PXR,Roche,2026,586,76,510
+PXR,Genentech,Full collection,1136,533,603
+PXR,Genentech,Local calibration,324,152,172
+PXR,Genentech,Evaluation,812,381,431
+CYP3A4,Roche,All,677,197,480
+CYP3A4,Roche,<2025,468,128,340
+CYP3A4,Roche,2025,139,67,72
+CYP3A4,Roche,2026,70,2,68
+CYP3A4,Genentech,Full collection,192,111,81
+CYP3A4,Genentech,Training overlaps excluded,3,3,0
+CYP3A4,Genentech,Evaluation,189,108,81
