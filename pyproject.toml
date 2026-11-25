@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "Reproducible machine-learning models for drug-drug interaction prediction."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "TBD" }
+license = { file = "LICENSE" }
 authors = [{ name = "ddi-toolbox contributors" }]
 dependencies = [
     "betacal>=1.1.0",
