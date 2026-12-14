@@ -75,7 +75,7 @@ def main():
         for t in fig.findobj(Text):
             t.set_fontsize(7.5)
         fig.subplots_adjust(left=0.14, right=0.98, bottom=0.16, top=0.91, wspace=0.22, hspace=0.15)
-        # The second count table repeats method labels and otherwise crowds the gap.
+        # Both panels share the same method categories, so drop the duplicate y labels.
         fig.axes[3].tick_params(axis="y", labelleft=False)
         for legend in fig.legends:
             legend.remove()

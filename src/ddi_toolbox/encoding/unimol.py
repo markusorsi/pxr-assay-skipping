@@ -27,6 +27,8 @@ def _etkdg_conformers(smiles: Iterable[str], *, seed: int = 42) -> list[Chem.Mol
         molecule = Chem.AddHs(molecule)
         parameters = rdDistGeom.ETKDGv3()
         parameters.randomSeed = seed  # type: ignore[assignment]
+        # Retry strained or heavily constrained structures from random coordinates
+        # before giving up; the seed keeps both attempts reproducible.
         if rdDistGeom.EmbedMolecule(molecule, parameters) == -1:
             parameters.useRandomCoords = True  # type: ignore[assignment]
             parameters.enforceChirality = False  # type: ignore[assignment]
@@ -50,6 +52,8 @@ def unimol(
     values = list(smiles)
     molecules = _etkdg_conformers(values, seed=seed)
 
+    # UniMolRepr resolves its weight directory from the environment at construction
+    # time, so set the variable around that call only and restore the caller's value.
     previous_checkpoint = os.environ.get("UNIMOL_WEIGHT_DIR")
     os.environ["UNIMOL_WEIGHT_DIR"] = str(checkpoint.resolve())
     try:

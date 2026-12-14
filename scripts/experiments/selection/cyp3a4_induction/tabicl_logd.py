@@ -144,7 +144,9 @@ if __name__ == "__main__":
                 "probability_calibration": "none",
                 "conformal": "none",
                 "external_predictor": "same fitted model as the internal 2026 holdout",
-                "encoder": "frozen logD encoder; internal endpoint parents excluded",
+                "encoder": (
+                    "frozen logD encoder; internal endpoint parents excluded, gRED not excluded"
+                ),
                 "seed": SEED,
                 "device": args.device,
                 "threads": args.threads,

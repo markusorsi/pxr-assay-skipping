@@ -11,6 +11,9 @@ OUTPUT = Path("data/ml_ready/auxiliary")
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
+    # Non-recursive on purpose: this covers the two internal endpoint tables at the top
+    # level of data/processed, not the external collections in data/processed/external.
+    # External structures therefore stay in the logD corpora the encoders pretrain on.
     benchmark_smiles = {
         smiles
         for path in PROCESSED.glob("*.csv")

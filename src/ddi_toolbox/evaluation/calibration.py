@@ -54,6 +54,8 @@ def calibrate_probabilities(
     if unknown:
         raise ValueError(f"Unknown calibration methods: {', '.join(sorted(unknown))}")
 
+    # Platt and temperature scaling act on the logit scale; isotonic, beta and Venn-Abers
+    # consume probabilities directly.
     calibration_logits = clipped_logit(calibration_probabilities)
     test_logits = clipped_logit(test_probabilities)
     calibrated = {}
@@ -77,6 +79,7 @@ def calibrate_probabilities(
         calibrated["beta"] = beta.predict(test_probabilities)
 
     if "temperature" in methods:
+        # Optimize the log temperature so the scale stays positive without a constraint.
         temperature = minimize_scalar(
             lambda log_temperature: log_loss(
                 calibration_labels,
@@ -105,6 +108,8 @@ def calibration_error(
     n_bins: int,
 ) -> tuple[float, float]:
     """Calculate equal-frequency expected and maximum calibration error."""
+    # Equal-frequency bins: split the probability-sorted index into equal-sized groups,
+    # so every bin carries comparable weight. Figure 4 uses equal-width bins instead.
     order = np.argsort(probabilities, kind="stable")
     bins = np.array_split(order, min(n_bins, len(order)))
     errors = np.array(
@@ -179,6 +184,8 @@ def evaluate_calibration(
         )
     ]
     metrics = pd.DataFrame(rows)
+    # The overall row averages the per-fold metrics; it is not recomputed on pooled
+    # predictions, so it stays comparable across folds of unequal difficulty.
     overall = [
         {
             "calibration_method": method,

@@ -75,8 +75,11 @@ def main() -> None:
         progress.write_text(json.dumps({
             "device": args.device, "threads": args.threads, "sha256": inputs,
         }, indent=2) + "\n")
+        # Refit on the six remaining folds so every historical probability is
+        # out-of-fold; the threshold must never be chosen on in-sample predictions.
         for fold in range(7):
             heldout = historical.fold.eq(fold).to_numpy()
+            # Resumed runs skip folds already present in the checkpoint.
             if historical.loc[heldout, "y_pred"].notna().all():
                 continue
             model = tabicl_classifier(device=args.device, random_state=SEED)

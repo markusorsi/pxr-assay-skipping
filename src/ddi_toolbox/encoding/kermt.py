@@ -60,6 +60,8 @@ def load_encoder(
     # The upstream loader permits partial loading; our fixed v2 benchmark requires all weights.
     with torch.serialization.safe_globals([Namespace]):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    # The checkpoint stores the encoder nested under the training wrapper, so strip that
+    # prefix and reload with strict=True to fail loudly on any missing weight.
     encoder.load_state_dict(
         {
             key.removeprefix("latent_dist.kermt."): value
@@ -68,6 +70,8 @@ def load_encoder(
         },
         strict=True,
     )
+    # Pin featurization to the plain deterministic path: no optional accelerated
+    # featurizer, no extra descriptors, and no training-time bond dropout.
     args.use_cuikmolmaker_featurization = False
     args.features_generator = None
     args.bond_drop_rate = 0.0

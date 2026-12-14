@@ -76,9 +76,13 @@ def monroe(
     if any(not (checkpoint / name).exists() for name in CHECKPOINT_FILES):
         download_checkpoint(checkpoint)
 
+    # Embeddings are bit-identical for a fixed device but differ slightly between CPU
+    # and CUDA, so pass device explicitly when runs must match a previous one.
     load_device = device or "cpu"
     configuration, state = _load_config_and_weights(checkpoint, device=load_device)
     model = MonroeCheckpoint(configuration)
+    # The checkpoint also carries pretraining decoder heads this encoder-only wrapper
+    # does not define; strict=False skips them. No encoder weight is left uninitialized.
     model.load_state_dict(state, strict=False)
     encoder = model.encoder
     embeddings = embed_smiles(

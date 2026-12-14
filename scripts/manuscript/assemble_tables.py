@@ -99,7 +99,11 @@ def folds(df):
 
 
 def update(name, text):
+    # Splicing the rendered table back into the manuscript is optional: the CSV exports
+    # above are the published artifacts. Skip it when the local Markdown source is absent.
     path = SOURCE
+    if not path.is_file():
+        return
     source = path.read_text()
     pattern = rf"<!-- BEGIN {name} -->.*?<!-- END {name} -->"
     source, n = re.subn(

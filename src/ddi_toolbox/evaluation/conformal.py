@@ -24,6 +24,8 @@ def conformal_quantile(scores: NDArray[np.float64], alpha: float) -> float:
         raise ValueError("alpha must be between 0 and 1")
     if not len(scores):
         raise ValueError("Calibration scores are empty")
+    # The n+1 correction is what makes coverage hold in finite samples. A rank beyond
+    # the calibration set means no finite threshold reaches the requested coverage.
     rank = int(np.ceil((len(scores) + 1) * (1.0 - alpha)))
     if rank > len(scores):
         return np.inf
@@ -51,18 +53,22 @@ def prediction_sets(
         if ((probabilities < 0) | (probabilities > 1)).any():
             raise ValueError("Probabilities must be between 0 and 1")
 
+    # Columns are the inactive and active probabilities, so a label indexes its own column.
     calibration_matrix = np.column_stack(
         [1.0 - calibration_probabilities, calibration_probabilities]
     )
     test_matrix = np.column_stack([1.0 - test_probabilities, test_probabilities])
+    # LAC non-conformity score: one minus the probability given to the measured label.
     scores = 1.0 - calibration_matrix[np.arange(len(calibration_labels)), calibration_labels]
 
+    # LAC shares one threshold across both labels; Mondrian calibrates each class separately.
     if method == "lac":
         thresholds = np.repeat(conformal_quantile(scores, alpha), 2)
     else:
         thresholds = np.array(
             [conformal_quantile(scores[calibration_labels == label], alpha) for label in (0, 1)]
         )
+    # Keep every label whose non-conformity score falls within its threshold.
     return 1.0 - test_matrix <= thresholds
 
 
@@ -111,6 +117,7 @@ def evaluate_conformal(predictions: pd.DataFrame) -> pd.DataFrame:
         {**dict(zip(groups, keys, strict=True)), **score(group)}
         for keys, group in predictions.groupby(groups, sort=True)
     ]
+    # The overall row pools every prediction rather than averaging the per-fold rows.
     overall = [
         {
             "conformal_method": method,

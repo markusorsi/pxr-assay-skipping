@@ -29,6 +29,7 @@ def nearest_distance(
     queries: NDArray[np.floating] | NDArray[np.integer],
 ) -> NDArray[np.float64]:
     """Return Euclidean distance to the nearest reference vector."""
+    # Expand ||q - r||^2 = ||q||^2 + ||r||^2 - 2 q.r to avoid materializing every difference.
     reference_norm = np.sum(reference**2, axis=1)
     query_norm = np.sum(queries**2, axis=1, keepdims=True)
     squared_distances = query_norm + reference_norm - 2.0 * queries @ reference.T
@@ -71,9 +72,12 @@ def score(group: pd.DataFrame, threshold: float) -> dict[str, float | int]:
     uncertainty = group["uncertainty"].to_numpy(dtype=float)
     errors = np.abs(y_true - y_pred)
     mistakes = (y_true != (y_pred >= threshold)).astype(int)
+    # Risk-coverage curve: sort by increasing uncertainty, then take the running mean
+    # error over the k least uncertain predictions for every k. Its mean is the AURC.
     ordered_errors = errors[np.argsort(uncertainty, kind="stable")]
     risks = np.cumsum(ordered_errors) / np.arange(1, len(errors) + 1)
 
+    # Ranking mistakes needs both correct and incorrect predictions present in the fold.
     if np.unique(mistakes).size == 2:
         error_auroc = roc_auc_score(mistakes, uncertainty)
         error_auprc = average_precision_score(mistakes, uncertainty)
@@ -128,6 +132,7 @@ def evaluate_error_ranking(
         )
     ]
     metrics = pd.DataFrame(rows)
+    # The overall row averages the per-fold metrics rather than pooling predictions.
     overall = [
         {
             "uncertainty_method": uncertainty_method,

@@ -52,5 +52,7 @@ def evaluate_classification(predictions: pd.DataFrame, *, threshold: float = 0.5
         {"fold": fold, **score(fold_predictions, threshold)}
         for fold, fold_predictions in predictions.groupby("fold", sort=True)
     ]
+    # The overall row pools every out-of-fold prediction and recomputes the metrics on
+    # them, so it is not the mean of the per-fold rows above.
     rows.append({"fold": "overall", **score(predictions, threshold)})
     return pd.DataFrame(rows)

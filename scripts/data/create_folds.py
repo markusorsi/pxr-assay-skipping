@@ -24,6 +24,8 @@ def butina_clusters(smiles: list[str]) -> list[tuple[int, ...]]:
     fingerprints = [
         generator.GetFingerprint(molecule) for molecule in molecules_from_smiles(smiles)
     ]
+    # Butina needs a full square distance matrix, built one lower-triangular row at a
+    # time and mirrored, so each pair is compared once.
     distances = np.zeros((len(fingerprints), len(fingerprints)), dtype=np.float32)
     for index, fingerprint in enumerate(fingerprints):
         row = DataStructs.BulkTanimotoSimilarity(
@@ -77,6 +79,8 @@ def assign_folds(
     fold_counts = [{name: 0 for name in dimensions} for _ in range(N_FOLDS)]
     fold_sizes = [0] * N_FOLDS
 
+    # Place the most disruptive clusters first: those carrying the largest share of any
+    # single dimension, then the largest, with the index as a deterministic tiebreak.
     cluster_order = sorted(
         range(len(clusters)),
         key=lambda index: (
@@ -87,6 +91,8 @@ def assign_folds(
         reverse=True,
     )
 
+    # Greedy pass: send each whole cluster to the fold where it least worsens the
+    # overall imbalance, breaking ties by smaller fold and then lower index.
     assignments = {}
     for cluster_index in cluster_order:
         counts = cluster_counts[cluster_index]
@@ -113,8 +119,12 @@ if __name__ == "__main__":
     if not datasets:
         raise ValueError("No processed datasets found")
 
+    # Cluster the union of all endpoints so a structure measured in several datasets
+    # lands in the same fold everywhere.
     union = sorted({smiles for data in datasets.values() for smiles in data["smiles"]})
 
+    # Balance each dataset and each positive class separately, so no fold ends up short
+    # of actives for any endpoint.
     balance_dimensions = {name: set(data["smiles"]) for name, data in datasets.items()}
     for name, data in datasets.items():
         for label_column in (column for column in data if column.endswith("_label")):

@@ -24,6 +24,8 @@ def chemprop_v2_logd(
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     message_passing = nn.BondMessagePassing(**state["hyper_parameters"])
     message_passing.load_state_dict(state["state_dict"])
+    # Only the message-passing weights are pretrained. MPNN requires a prediction head,
+    # but fingerprint() stops before it, so this untrained FFN is never evaluated.
     model = models.MPNN(
         message_passing,
         nn.MeanAggregation(),

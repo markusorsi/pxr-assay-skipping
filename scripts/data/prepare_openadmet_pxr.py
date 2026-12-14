@@ -25,7 +25,8 @@ if __name__ == "__main__":
     data = data.groupby("smiles", as_index=False, sort=True).agg(
         compound_id=("compound_id", "first"), pxr_pec50=("pxr_pec50", "mean")
     )
-    # This exploratory potency label is not an official challenge classification.
+    # Binarize the averaged potency at a locally chosen pEC50 cutoff. The challenge
+    # ships no activity call, so this label is defined here and not an official one.
     data["pxr_label"] = (data["pxr_pec50"] >= PEC50_THRESHOLD).astype(int)
     data = data.loc[:, ["compound_id", "smiles", "pxr_pec50", "pxr_label"]]
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -123,7 +123,8 @@ def main() -> None:
         ax.spines[["top", "right"]].set_visible(False)
         ax.spines[["left", "bottom"]].set_color("#dbd6d1")
         ax.grid(axis="y", color="#ede9e6", linewidth=0.6, zorder=0)
-    # External results must remain visible even when worse than temporal results.
+    # Start from a fixed range but widen it to the observed data, so points outside
+    # the usual band are never clipped out of the panel.
     npv_min = min(90, floor(combined["npv"].min() * 10) * 10)
     miss_max = max(40, ceil(combined["active_miss_rate"].max() * 10) * 10)
     axes[0].set_ylim(npv_min, 100)

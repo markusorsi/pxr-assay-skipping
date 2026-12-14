@@ -381,8 +381,6 @@ uv run python -m scripts.plotting.plot_interactive_tmap
 
 Plotting falls back to Matplotlib's bundled font when the publication fonts are
 absent. PNG previews in this README are rendered from the final PDF figures.
-Document-export utilities require local manuscript sources, `python-docx`,
-Pandoc, Poppler, and the fonts specified in those scripts.
 
 </details>
 
@@ -399,7 +397,7 @@ scripts/
   experiments/        Classification, uncertainty, calibration, and decision experiments
   evaluation/         Result consolidation, summaries, and diagnostic plots
   plotting/           Main, supplementary, and interactive figures
-  manuscript/         Table assembly and document export utilities
+  manuscript/         Supplementary table assembly from saved outputs
 results/
   figures/main/       Figures 1–7
   figures/supplementary/ Figures S1–S14

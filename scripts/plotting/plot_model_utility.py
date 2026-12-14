@@ -65,7 +65,8 @@ def main() -> None:
             ax = axes[row, col]
             for model, (_label, colour) in MODELS.items():
                 values = holdout.loc[holdout.model == model]
-                # Each model has one historical MCC; thresholds change only the vertical outcome.
+                # In the two MCC panels a model's policies all share one x value, so the
+                # markers form a vertical column; only the third panel spreads them.
                 for policy, (_, marker) in POLICIES.items():
                     point = values.loc[values.policy == policy].iloc[0]
                     ax.scatter(

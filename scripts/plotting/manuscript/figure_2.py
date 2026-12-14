@@ -13,7 +13,7 @@ def main() -> None:
         typography(fig, 7.5)
         ax = fig.axes[0]
         position(ax, 35, 12, 51, 162)
-        # Correct the display-only shorthand to the model version in the Methods.
+        # Tick labels carry a shorthand; spell out the benchmarked model version.
         labels = [t.get_text().replace("Uni-Mol", "Uni-Mol2") for t in ax.get_yticklabels()]
         ax.set_yticks(ax.get_yticks(), labels)
         ax.tick_params(axis="y", labelsize=7.5)

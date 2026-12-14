@@ -152,7 +152,8 @@ def main() -> None:
     compounds["max_tanimoto"] = nearest_similarities(compounds.smiles.tolist(), reference)
     decisions = decisions.merge(compounds, on=["cohort", "smiles"], validate="many_to_one")
     summary = summarize(decisions)
-    # Every bin contributes to exactly the original Figure 7 outcome.
+    # Summing the similarity bins must reproduce the saved Figure 7 totals exactly;
+    # any mismatch means the stratification dropped or double-counted compounds.
     totals = summary.groupby(["cohort", "policy"])[
         ["n", "n_actives", "n_skipped", "n_missed"]
     ].sum()

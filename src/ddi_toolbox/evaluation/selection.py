@@ -23,6 +23,8 @@ def select_skipping_threshold(
         raise ValueError("Expected binary calibration labels with at least one active")
     if not 0 <= max_active_miss_rate < 1:
         raise ValueError("Active-miss tolerance must be in [0, 1)")
+    # Candidate boundaries are the observed probabilities plus both open ends. For each
+    # one, searchsorted counts the actives strictly below it, which are the ones skipped.
     candidates = np.unique(np.r_[0.0, p, 1.0])
     active_probabilities = np.sort(p[y == 1])
     missed = np.searchsorted(active_probabilities, candidates, side="left")
@@ -67,6 +69,9 @@ def evaluate_selection(decisions: pd.DataFrame) -> pd.DataFrame:
         if group["smiles"].duplicated().any():
             raise ValueError("Expected one decision per molecule and policy")
         skipped = group.loc[group["decision"] == "skip", "y_true"].to_numpy(int)
+        # Only skipped compounds enter the matrix, and skipping asserts inactivity, so the
+        # predicted vector is all zeros: fp and tp are structurally zero and only tn and fn
+        # carry information. Tested compounds are deliberately outside this accounting.
         matrix = (
             confusion_matrix(skipped, np.zeros(len(skipped), dtype=int), labels=[0, 1])
             if len(skipped)
