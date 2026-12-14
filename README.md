@@ -7,8 +7,9 @@
 This repository accompanies our study of how molecular predictions could support
 PXR screening and CYP3A4 induction testing in drug discovery. It contains the
 modeling and analysis workflows, final figures, and aggregate result tables.
-This guide follows the paper's figures and explains what each analysis does,
-why it was included, what can be reproduced, and where to find its code.
+The code is shared so readers can inspect how the analyses were run and reuse
+the methods with their own data. This guide follows the paper's figures and
+explains each analysis and where to find its code.
 
 **Start here:** [Study context](#study-context) · [What is shared](#what-is-shared) · [Figure guide](#figure-guide) · [Run the code](#run-the-code) · [Repository layout](#repository-layout)
 
@@ -67,11 +68,11 @@ projects, it is highly confidential, and therefore cannot be shared publicly.
 | Public model integrations and Chemprop logD pretraining code | Internally trained encoder and endpoint-model checkpoints |
 | Main and supplementary figure PDFs, aggregate CSV tables, and an interactive TMAP | The complete intermediate outputs needed to regenerate every figure |
 
-**You can inspect the published results and adapt the workflows to your own data.**
-Reproducing the exact study results requires the confidential datasets and
-internally trained models. The `data/` and `models/` directories contain
-placeholders only. Supplying your own data also requires adjusting paths and
-study-specific settings or cohort checks in the relevant scripts.
+**Use this repository to inspect the analyses and adapt the code to your own data.**
+The confidential study data are not included, so the published results cannot
+be reproduced from this public repository alone. The `data/` and `models/`
+directories contain placeholders. To run the workflows on your own data, adjust
+the paths, endpoint settings, and cohort checks in the relevant scripts.
 
 ---
 
