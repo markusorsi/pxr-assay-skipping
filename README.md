@@ -1,6 +1,6 @@
 # From Prediction to Decision: Evaluating the Impact of Machine Learning on Industrial Drug Discovery Workflows for PXR Activation and CYP3A4 Induction
 
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-0b41cd?style=flat-square&logo=python&logoColor=white)](#run-the-code)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-0b41cd?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-007c6b?style=flat-square)](LICENSE)
 [![Release DOI: pending](https://img.shields.io/badge/Release_DOI-pending-707070?style=flat-square)](#release-doi)
 
@@ -17,7 +17,7 @@ explains each analysis and where to find its code.
   </a>
 </p>
 
-**Start here:** [Study context](#study-context) · [What is shared](#what-is-shared) · [Figure guide](#figure-guide) · [Run the code](#run-the-code) · [Repository layout](#repository-layout)
+**Start here:** [Study context](#study-context) · [What is shared](#what-is-shared) · [Figure guide](#figure-guide) · [Repository layout](#repository-layout)
 
 ---
 
@@ -300,112 +300,6 @@ analyses, respectively.
 **Code:** [Full-training probability rules](scripts/experiments/selection/internal_pxr/tabicl_logd_full.py) · [Historical threshold selection](scripts/experiments/selection/internal_pxr/tune_full_thresholds.py) · [Conformal rules](scripts/experiments/selection/internal_pxr/tabicl_logd.py) · [Local calibration](scripts/experiments/selection/internal_pxr/calibrate_gred.py) · [Model comparison](scripts/experiments/selection/internal_pxr/compare_models.py) · [Similarity analysis](scripts/plotting/plot_similarity_utility.py)
 
 **Results:** [Decision outcomes](results/tables/supplementary/table_s7_policies.csv) · [Tuned thresholds](results/tables/supplementary/table_s7_threshold_selection.csv) · [Similarity strata](results/tables/supplementary/table_s7_similarity_strata.csv) · [Figure S13](results/figures/supplementary/figure_s13.pdf) · [Figure S14](results/figures/supplementary/figure_s14.pdf)
-
----
-
-<a id="run-the-code"></a>
-## Run the code with your own data
-
-### Install the environment
-
-Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). Run commands from
-the repository root. The lockfile records the resolved dependency versions.
-
-```bash
-uv sync --locked --no-dev
-```
-
-For TMAPs and manuscript figure assembly, include the plotting dependencies:
-
-```bash
-uv sync --locked --no-dev --extra plotting
-```
-
-Pretrained workflows may download large checkpoints on first use. The
-random-forest example below uses calculated fingerprints and needs no model
-checkpoint.
-
-### Start with random forest and ECFP4 fingerprints
-
-Supply a CSV at `data/ml_ready/internal-pxr.csv`, or change `DATA_PATH` in the
-[experiment script](scripts/experiments/classification/internal_pxr/rf_ecfp4.py).
-Each row represents one standardized parent structure.
-
-| Column | Contents |
-| --- | --- |
-| `compound_id` | Your compound identifier |
-| `smiles` | Valid standardized parent SMILES |
-| `pxr_label` | Binary measured label: 0 for inactive, 1 for active |
-| `fold` | Integer cross-validation assignment; the study uses 0–6 |
-
-Assign folds before running the experiment, keeping each structure in one fold
-and both classes in every training subset. The
-[fold-construction script](scripts/data/create_folds.py) shows the study's
-chemical clustering and balancing procedure; its input paths target the two
-study endpoints and must be adapted for other datasets.
-
-```bash
-uv run python -m scripts.experiments.classification.internal_pxr.rf_ecfp4
-uv run python -m scripts.evaluation.consolidate_classification
-```
-
-The experiment saves predictions, metrics, and configuration details under
-`results/classification/internal-pxr/rf-ecfp4/`. The second command combines
-completed classification experiments into `results/classification/summary.csv`.
-
-### Continue with uncertainty and calibration
-
-These examples read the same prepared table and each fit their own models using
-separate training, calibration, and test folds:
-
-```bash
-uv run python -m scripts.experiments.error_ranking.internal_pxr.rf_ecfp4_probability
-uv run python -m scripts.experiments.calibration.internal_pxr.rf_ecfp4_platt
-uv run python -m scripts.experiments.conformal.internal_pxr.rf_ecfp4_mondrian_lac
-```
-
-For an existing model, the functions in
-[`src/ddi_toolbox/evaluation/`](src/ddi_toolbox/evaluation/) can instead be used
-with your prediction tables. The usual columns are `fold`, `y_true`, and `y_pred`,
-where `y_pred` is the predicted probability of activity. Individual analyses
-require additional information, such as uncertainty scores or calibration labels.
-
-<details>
-<summary><strong>Other endpoints, model checkpoints, and temporal inputs</strong></summary>
-
-- CYP3A4 modeling tables use `cyp_label` instead of `pxr_label`.
-- Temporal analyses read `data/processed/metadata/<dataset>-dates.csv` with
-  `compound_id` and `registration_date` in `YYYY-MM-DD` format. The study's date
-  cutoffs, cohort sizes, and consistency checks need adjustment for other data.
-- Public model integrations are under [`src/ddi_toolbox/encoding/`](src/ddi_toolbox/encoding/)
-  and [`src/ddi_toolbox/modeling/`](src/ddi_toolbox/modeling/). Their modules specify
-  checkpoint locations and model-specific requirements.
-- KERMT needs its upstream source as well as the checkpoint. The required source
-  revision is specified in [`kermt.py`](src/ddi_toolbox/encoding/kermt.py).
-- The internal logD encoders are not distributed. The
-  [Chemprop pretraining script](scripts/pretraining/chemprop_v2_logd.py) can be
-  adapted to your own auxiliary measurements.
-- The proprietary MLPP/AttentiveFP integration is not included in this release.
-
-</details>
-
-<details>
-<summary><strong>Regenerate figures when the required inputs are available</strong></summary>
-
-The plotting scripts read experiment outputs and, for some analyses, compound
-structures. The included aggregate tables do not replace every required input.
-With those inputs available, the main entry points are:
-
-```bash
-uv run python -m scripts.plotting.manuscript.generate_all
-uv run python -m scripts.plotting.plot_supplementary
-uv run python -m scripts.plotting.plot_interactive_tmap
-```
-
-Plotting falls back to Matplotlib's bundled font when the publication fonts are
-absent. PNG previews in this README are rendered from the final PDF figures.
-
-</details>
 
 ---
 
