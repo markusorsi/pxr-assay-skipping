@@ -126,6 +126,11 @@ def native_html(payload: dict[str, Any], edges: list[tuple[int, int]]) -> str:
     # Native runtime is embedded in a JavaScript template literal.
     extension = extension.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
     html: str = viz.to_html()
+    # The native light-theme CSS overrides the configured white background.
+    html = html.replace(
+        '[data-theme="light"], [data-theme="light"] body { background: #0d0d0e !important;',
+        '[data-theme="light"], [data-theme="light"] body { background: #ffffff !important;',
+    )
     anchor = "\n`;\n\n    const runtimeUrl = mkModule(runtime);"
     if html.count(anchor) != 1:
         raise ValueError("TMAP2 runtime changed; review the density integration before exporting")
