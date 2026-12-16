@@ -125,7 +125,9 @@ Roche and Genentech compounds are shown as aggregate density overlays.
 The [HTML file](results/figures/interactive/dataset-tmap.html) can also be downloaded
 for local viewing.
 
-<a href="results/figures/main/figure_1.pdf"><img src=".github/images/figure_1.png" alt="Figure 1: TMAPs, nearest-neighbor similarity distributions, and molecular property distributions for the compound collections." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_1.pdf"><img src=".github/images/figure_1.png" alt="Figure 1: TMAPs, nearest-neighbor similarity distributions, and molecular property distributions for the compound collections." width="50%"></a>
+</p>
 
 **Code:** [Chemical-space calculations](src/ddi_toolbox/evaluation/chemical_space.py) · [Figure 1](scripts/plotting/plot_dataset_tmap.py) · [Interactive TMAP](scripts/plotting/plot_interactive_tmap.py)
 
@@ -149,7 +151,9 @@ The same seven chemically clustered folds are used across configurations. Each
 fold is tested once while the others are used for training. Matthews correlation
 coefficient (MCC) is the primary metric of comparison.
 
-<a href="results/figures/main/figure_2.pdf"><img src=".github/images/figure_2.png" alt="Figure 2: Ranked MCC values and variation across seven chemical folds for PXR and CYP3A4 models." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_2.pdf"><img src=".github/images/figure_2.png" alt="Figure 2: Ranked MCC values and variation across seven chemical folds for PXR and CYP3A4 models." width="50%"></a>
+</p>
 
 **Code:** [Fold construction](scripts/data/create_folds.py) · [Classification experiments](scripts/experiments/classification/) · [Metrics](src/ddi_toolbox/evaluation/classification.py) · [Statistical comparison and plotting](scripts/evaluation/plot_classification.py)
 
@@ -171,7 +175,9 @@ is the absolute difference between the predicted active probability and the
 observed binary label. A lower area under this curve (AURC) means that predictions
 ranked as less uncertain have smaller errors.
 
-<a href="results/figures/main/figure_3.pdf"><img src=".github/images/figure_3.png" alt="Figure 3: Comparison of uncertainty methods using AURC and risk–coverage curves." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_3.pdf"><img src=".github/images/figure_3.png" alt="Figure 3: Comparison of uncertainty methods using AURC and risk–coverage curves." width="50%"></a>
+</p>
 
 **Code:** [Uncertainty experiments](scripts/experiments/error_ranking/) · [Error-ranking metrics](src/ddi_toolbox/evaluation/error_ranking.py)
 
@@ -194,7 +200,9 @@ fold. Expected calibration error (ECE) summarizes agreement between predicted
 probabilities and observed frequencies; the Brier score measures squared
 probability error.
 
-<a href="results/figures/main/figure_4.pdf"><img src=".github/images/figure_4.png" alt="Figure 4: Calibration metrics and reliability curves before and after probability calibration." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_4.pdf"><img src=".github/images/figure_4.png" alt="Figure 4: Calibration metrics and reliability curves before and after probability calibration." width="50%"></a>
+</p>
 
 **Code:** [Calibration experiments](scripts/experiments/calibration/) · [Calibration methods and metrics](src/ddi_toolbox/evaluation/calibration.py)
 
@@ -219,7 +227,9 @@ Inactive singletons are candidates for PXR assay skipping; active singletons
 could provide liability warnings. We therefore examine their number and
 correctness separately.
 
-<a href="results/figures/main/figure_5.pdf"><img src=".github/images/figure_5.png" alt="Figure 5: Active, inactive, ambiguous, and empty conformal prediction sets, with their counts and reliability." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_5.pdf"><img src=".github/images/figure_5.png" alt="Figure 5: Active, inactive, ambiguous, and empty conformal prediction sets, with their counts and reliability." width="50%"></a>
+</p>
 
 **Code:** [Conformal experiments](scripts/experiments/conformal/) · [Prediction sets and evaluation](src/ddi_toolbox/evaluation/conformal.py)
 
@@ -241,7 +251,9 @@ compounds that are inducers, and **recall** is the proportion of all inducers
 that were flagged. A threshold can produce mostly correct warnings while still
 missing most inducers.
 
-<a href="results/figures/main/figure_6.pdf"><img src=".github/images/figure_6.png" alt="Figure 6: Correct and incorrect CYP3A4 liability flags at three probability thresholds on temporal and external sets." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_6.pdf"><img src=".github/images/figure_6.png" alt="Figure 6: Correct and incorrect CYP3A4 liability flags at three probability thresholds on temporal and external sets." width="50%"></a>
+</p>
 
 **Code:** [CYP3A4 decision experiment](scripts/experiments/selection/cyp3a4_induction/tabicl_logd.py) · [Decision metrics](src/ddi_toolbox/evaluation/selection.py)
 
@@ -281,7 +293,9 @@ to training compounds, and evaluate whether local calibration improves external
 assay skipping. Figures S13 and S14 cover the model comparison and similarity
 analyses, respectively.
 
-<a href="results/figures/main/figure_7.pdf"><img src=".github/images/figure_7.png" alt="Figure 7: PXR assay savings versus negative predictive value and the fraction of actives missed for probability and conformal rules." width="50%"></a>
+<p align="center">
+  <a href="results/figures/main/figure_7.pdf"><img src=".github/images/figure_7.png" alt="Figure 7: PXR assay savings versus negative predictive value and the fraction of actives missed for probability and conformal rules." width="50%"></a>
+</p>
 
 **Code:** [Full-training probability rules](scripts/experiments/selection/internal_pxr/tabicl_logd_full.py) · [Historical threshold selection](scripts/experiments/selection/internal_pxr/tune_full_thresholds.py) · [Conformal rules](scripts/experiments/selection/internal_pxr/tabicl_logd.py) · [Local calibration](scripts/experiments/selection/internal_pxr/calibrate_gred.py) · [Model comparison](scripts/experiments/selection/internal_pxr/compare_models.py) · [Similarity analysis](scripts/plotting/plot_similarity_utility.py)
 
