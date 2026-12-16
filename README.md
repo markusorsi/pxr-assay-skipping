@@ -1,4 +1,4 @@
-# When Can Molecular Predictions Support Decisions? A Benchmark of Performance and Uncertainty for PXR Activation and CYP3A4 Induction
+# From Prediction to Decision: Evaluating the Impact of Machine Learning on Industrial Drug Discovery Workflows for PXR Activation and CYP3A4 Induction
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-0b41cd?style=flat-square&logo=python&logoColor=white)](#run-the-code)
 [![License: MIT](https://img.shields.io/badge/License-MIT-007c6b?style=flat-square)](LICENSE)
