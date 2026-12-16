@@ -27,7 +27,7 @@ densityDetails.style.cssText = 'font-size:12px;line-height:1.5';
 const densitySummary = document.createElement('summary');
 densitySummary.textContent = 'Map interpretation and data sources';
 const densityDescription = document.createElement('p');
-densityDescription.textContent = 'Layout shared with the manuscript figure. No confidential structures, identifiers, measurements, individual positions or membership flags are embedded. Only tree edges joining public points are retained. Raster densities use a 24 × 24 grid, suppress cells below five compounds before smoothing, and use four nonzero opacity levels. Suppression can make occupied regions appear empty. This is a descriptive visualization, not a formal privacy guarantee. Cohorts use registration dates, not assay dates. Full collections include calibration compounds and training overlaps. DrugBank structures supply chemical context, not confidential assay membership or activity. The HTML requires internet access for TMAP2 rendering dependencies.';
+densityDescription.textContent = 'Layout shared with the manuscript figure. No confidential structures, identifiers, measurements, individual positions or membership flags are embedded. Only tree edges joining public points are retained. Raster densities use a 24 × 24 grid, suppress cells below five compounds before smoothing, and use four nonzero opacity levels. Raster layers are padded and softened for display. Suppression can make occupied regions appear empty. This is a descriptive visualization, not a formal privacy guarantee. Cohorts use registration dates, not assay dates. Full collections include calibration compounds and training overlaps. DrugBank structures supply chemical context, not confidential assay membership or activity. The HTML requires internet access for TMAP2 rendering dependencies.';
 const densitySource = document.createElement('a');
 densitySource.textContent = 'DrugBank open structures (CC BY-NC 4.0)';
 densitySource.href = 'https://go.drugbank.com/releases/latest#structures';
@@ -36,11 +36,29 @@ densitySource.rel = 'noopener noreferrer';
 densityDetails.append(densitySummary, densityDescription, densitySource);
 densitySection.append(densityTitle, densityEndpoint, densityControls, densityNote, densityDetails);
 exploreBody.prepend(densitySection);
-const densityImages = densityLayers.map(layer => {
+// Pad and soften the published rasters for display without adding compound data.
+const densityPadding = 3;
+const densityRenderScale = 16;
+const densityTextures = [];
+densityLayers.forEach((layer, index) => {
   const image = new Image();
-  image.onload = drawDensity;
+  image.onload = () => {
+    const texture = document.createElement('canvas');
+    texture.width = (image.width + 2 * densityPadding) * densityRenderScale;
+    texture.height = (image.height + 2 * densityPadding) * densityRenderScale;
+    const context = texture.getContext('2d');
+    context.filter = 'blur(' + (0.6 * densityRenderScale) + 'px)';
+    context.drawImage(image, densityPadding * densityRenderScale,
+      densityPadding * densityRenderScale,
+      image.width * densityRenderScale, image.height * densityRenderScale);
+    densityTextures[index] = {
+      canvas: texture,
+      paddingX: densityPadding / image.width,
+      paddingY: densityPadding / image.height,
+    };
+    drawDensity();
+  };
   image.src = layer.image;
-  return image;
 });
 function drawDensity() {
   const ratio = window.devicePixelRatio || 1;
@@ -54,8 +72,12 @@ function drawDensity() {
   const left = edgeXScale(densityBounds[0]), right = edgeXScale(densityBounds[2]);
   const top = edgeYScale(densityBounds[3]), bottom = edgeYScale(densityBounds[1]);
   densityLayers.forEach((layer, index) => {
-    if (layer.endpoint === densityEndpoint.value && densityEnabled.has(index) && densityImages[index].complete) {
-      densityContext.drawImage(densityImages[index], left, top, right - left, bottom - top);
+    const texture = densityTextures[index];
+    if (layer.endpoint === densityEndpoint.value && densityEnabled.has(index) && texture) {
+      const width = right - left, height = bottom - top;
+      const padX = width * texture.paddingX, padY = height * texture.paddingY;
+      densityContext.drawImage(texture.canvas, left - padX, top - padY,
+        width + 2 * padX, height + 2 * padY);
     }
   });
 }
