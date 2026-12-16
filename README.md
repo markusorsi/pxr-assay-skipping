@@ -11,10 +11,11 @@ The code is shared so readers can inspect how the analyses were run and reuse
 the methods with their own data. This guide follows the paper's figures and
 explains each analysis and where to find its code.
 
-[![Explore the interactive TMAP](https://img.shields.io/badge/Explore_the_interactive_TMAP-0b41cd?style=for-the-badge)](https://markusorsi.github.io/pxr-assay-skipping/)
-
-Explore DrugBank structures and the Roche and Genentech density overlays directly
-in your browser—no installation needed.
+<p align="center">
+  <a href="https://markusorsi.github.io/pxr-assay-skipping/">
+    <img src=".github/images/tmap-banner.png" width="780" alt="Explore the interactive TMAP: browse DrugBank structures and compare Roche and Genentech density overlays. Opens in your browser without installation.">
+  </a>
+</p>
 
 **Start here:** [Study context](#study-context) · [What is shared](#what-is-shared) · [Figure guide](#figure-guide) · [Run the code](#run-the-code) · [Repository layout](#repository-layout)
 
