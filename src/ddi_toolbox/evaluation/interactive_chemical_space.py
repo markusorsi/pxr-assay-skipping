@@ -131,6 +131,16 @@ def native_html(payload: dict[str, Any], edges: list[tuple[int, int]]) -> str:
         '[data-theme="light"], [data-theme="light"] body { background: #0d0d0e !important;',
         '[data-theme="light"], [data-theme="light"] body { background: #ffffff !important;',
     )
+    # Start in light mode directly, rather than toggling after the map loads.
+    html = html.replace('<html lang="en">', '<html lang="en" data-theme="light">', 1)
+    html = html.replace(
+        "let isDarkTheme = true;\n"
+        "// Force dark background on load regardless of viz.background_color\n"
+        "scatterplot.set({ backgroundColor: darkBg });",
+        "let isDarkTheme = false;\n"
+        "document.documentElement.dataset.theme = 'light';\n"
+        "scatterplot.set({ backgroundColor: lightBg });",
+    )
     anchor = "\n`;\n\n    const runtimeUrl = mkModule(runtime);"
     if html.count(anchor) != 1:
         raise ValueError("TMAP2 runtime changed; review the density integration before exporting")

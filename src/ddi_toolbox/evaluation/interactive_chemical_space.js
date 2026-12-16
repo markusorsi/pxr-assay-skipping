@@ -82,6 +82,4 @@ densityEndpoint.onchange = updateDensityControls;
 scatterplot.subscribe('drawing', drawDensity);
 window.addEventListener('resize', drawDensity);
 updateDensityControls();
-// Match the manuscript's light background while retaining the native theme control.
-if (isDarkTheme) tbTheme.click();
 togglePanel('explore');

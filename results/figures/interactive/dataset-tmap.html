@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2466,9 +2466,9 @@ tbClear.addEventListener('click', () => { clearAllFilters(); updateToolbarCount(
 const tbTheme = document.getElementById('tb-theme');
 const darkBg = [0, 0, 0, 1];
 const lightBg = [1, 1, 1, 1];
-let isDarkTheme = true;
-// Force dark background on load regardless of viz.background_color
-scatterplot.set({ backgroundColor: darkBg });
+let isDarkTheme = false;
+document.documentElement.dataset.theme = 'light';
+scatterplot.set({ backgroundColor: lightBg });
 tbTheme.addEventListener('click', () => {
   isDarkTheme = !isDarkTheme;
   document.documentElement.dataset.theme = isDarkTheme ? '' : 'light';
@@ -2959,8 +2959,6 @@ densityEndpoint.onchange = updateDensityControls;
 scatterplot.subscribe('drawing', drawDensity);
 window.addEventListener('resize', drawDensity);
 updateDensityControls();
-// Match the manuscript's light background while retaining the native theme control.
-if (isDarkTheme) tbTheme.click();
 togglePanel('explore');
 
 `;
