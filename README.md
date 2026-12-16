@@ -113,9 +113,11 @@ Three comparisons describe different aspects of the data:
 
 Together, these analyses describe the confidential collections without displaying
 individual structures. To make the comparison easier to explore, we also provide
-an **[interactive TMAP](results/figures/interactive/dataset-tmap.html)**. DrugBank
-structures can be inspected individually freely. Roche and Genentech compounds are shown
-as aggregate density overlays.
+an **[interactive TMAP](https://markusorsi.github.io/pxr-assay-skipping/)** that opens
+directly in your browser. DrugBank structures can be inspected individually;
+Roche and Genentech compounds are shown as aggregate density overlays.
+The [HTML file](results/figures/interactive/dataset-tmap.html) can also be downloaded
+for local viewing.
 
 <a href="results/figures/main/figure_1.pdf"><img src=".github/images/figure_1.png" alt="Figure 1: TMAPs, nearest-neighbor similarity distributions, and molecular property distributions for the compound collections." width="50%"></a>
 
